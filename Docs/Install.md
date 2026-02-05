@@ -2,6 +2,7 @@
 ## Prerequisites
 - Make sure your machine satisfies the prerequisites required by Carla: [Windows](https://carla.readthedocs.io/en/0.9.13/build_windows), [Linux](https://carla.readthedocs.io/en/0.9.13/build_linux), [Mac*](https://github.com/GustavoSilvera/carla/blob/m1/Docs/build_mac.md)
 - **IMPORTANT**: If on **Windows** you will **need** [`Make-3.81`](https://gnuwin32.sourceforge.net/packages/make.htm) as per the [Carla documentation](https://carla.readthedocs.io/en/latest/build_windows/#system-requirements)
+- **IMPORTANT**: We highly recommend using **Python 3.7** for building the PythonAPI. Newer Python versions (3.8+) can cause issues when compiling Boost 1.72.0. See [Install_Ubuntu.md](Install_Ubuntu.md) for instructions on using pyenv to manage Python versions.
 - If you have previously installed Carla in your PYTHONPATH, you'll need to remove any prior PythonAPI installations
   - For instance, if you [installed carla via pip](https://pypi.org/project/carla/), you'll **need to uninstall** it to proceed.
     ```bash
@@ -9,36 +10,67 @@
     ```
 
 ## Getting started
-- You should first make sure DReyeVR is downloaded:
-  ```bash
-  git clone https://github.com/HARPLab/DReyeVR --depth 1
-  ```
-- You'll first need to install [Unreal Engine 4.26 (CARLA fork)](https://github.com/CarlaUnreal/UnrealEngine) from source
+
+The installation must follow this specific order:
+
+### Step 1: Install Unreal Engine
+Install [Unreal Engine 4.26 (CARLA fork)](https://github.com/CarlaUnreal/UnrealEngine) from source:
   ```bash
   git clone https://github.com/CarlaUnreal/UnrealEngine
   # set this location to your $UE4_ROOT environment variable
   ```
 
-  **IMPORTANT** on DReyeVR for Carla 0.9.13 you'll need to revert the UE4 repository to a supported version (for DReyeVR). This is to optimize the DX11 rendering performance which in our testing has been the optimal render backend for VR. 
+  **IMPORTANT** on DReyeVR for Carla 0.9.13 you'll need to revert the UE4 repository to a supported version (for DReyeVR). This is to optimize the DX11 rendering performance which in our testing has been the optimal render backend for VR.
   ```bash
   # in $UE4_ROOT
   git checkout d40ec35474e8793b4eea60dba6c4f051186e458e
   # or git reset --hard d40ec35474e8793b4eea60dba6c4f051186e458e
   ```
 
-  - **IMPORTANT:** if the `git clone` link does not work for you, you probably need to [join the Epic Games Organization](https://www.unrealengine.com/en-US/ue4-on-github) to get access to UnrealEngine and all of its forks. 
+  - **IMPORTANT:** if the `git clone` link does not work for you, you probably need to [join the Epic Games Organization](https://www.unrealengine.com/en-US/ue4-on-github) to get access to UnrealEngine and all of its forks.
   - UE4 build instructions for your system can be found here: [Windows](https://carla.readthedocs.io/en/0.9.13/build_windows/#unreal-engine), [Linux](https://carla.readthedocs.io/en/0.9.13/build_linux/#unreal-engine), [Mac*](https://github.com/GustavoSilvera/carla/blob/m1/Docs/build_mac.md#unreal-engine-fork )
   <!-- - NOTE: We only keep our own HARPLab fork of Carla's fork to preserve version compatibility and enable minor features that Carla doesn't need (ex. foveated rendering). -->
   - In order to successfully run Setup.sh, you will need to download and replace the Commit.gitdeps.xml file within /Engine/Build. See updated XML file at [Commit.gitdeps.xml](https://github.com/HARPLab/UnrealEngine/blob/DReyeVR-0.9.13/Engine/Build/Commit.gitdeps.xml)
 
-- You'll then need to clone and build a [vanilla Carla 0.9.13](https://carla.readthedocs.io/en/0.9.13/#building-carla)
+### Step 2: Clone both repositories
+Clone the CARLA 0.9.13 repository and the DReyeVR repository:
   ```bash
   git clone https://github.com/carla-simulator/carla -b 0.9.13 --depth 1
+  git clone https://github.com/carla-simulator/DReyeVR.git --depth 1
   ```
-  -  Use [Building on Linux](https://carla.readthedocs.io/en/0.9.13/build_linux/) for all versions up to Ubuntu 18.04 or [Building on Windows](https://carla.readthedocs.io/en/0.9.13/build_windows/) to follow their instructions on building CARLA 0.9.13. Use [our Ubuntu 20.04 CARLA installation guide](Install_Ubuntu.md) for Ubuntu 20.04.
-- (Optional) Similarly, you can install a vanilla [Carla Scenario Runner v0.9.13 ](https://github.com/carla-simulator/scenario_runner/tree/v0.9.13) project to integrate DReyeVR+Carla with Scenario Runner. 
+  - Use [Building on Linux](https://carla.readthedocs.io/en/0.9.13/build_linux/) for all versions up to Ubuntu 18.04 or [Building on Windows](https://carla.readthedocs.io/en/0.9.13/build_windows/) to follow their instructions on building CARLA 0.9.13. Use [our Ubuntu 20.04+ CARLA installation guide](Install_Ubuntu.md) for Ubuntu 20.04 and newer.
+- (Optional) Similarly, you can install a vanilla [Carla Scenario Runner v0.9.13 ](https://github.com/carla-simulator/scenario_runner/tree/v0.9.13) project to integrate DReyeVR+Carla with Scenario Runner.
   ```bash
-  git clone https://github.com/carla-simulator/scenario-runner -b v0.9.13 --depth 1
+  git clone https://github.com/carla-simulator/scenario_runner -b v0.9.13 --depth 1
+  ```
+
+### Step 3: Download Carla assets
+Navigate to the CARLA directory and download the assets:
+  ```bash
+  cd carla
+  ./Update.sh  # Linux/Mac
+  Update.bat   # Windows
+  ```
+  **IMPORTANT:** The `Update.sh`/`Update.bat` script downloads assets from Carla's servers. Update the `CONTENT_LINK` variable in the script to use Backblaze B2:
+  - Update.sh → `https://carla-assets.s3.us-east-005.backblazeb2.com/${CONTENT_ID}.tar.gz`
+  - Update.bat → `https://carla-assets.s3.us-east-005.backblazeb2.com/%CONTENT_ID%.tar.gz`
+
+### Step 4: Install DReyeVR
+The DReyeVR repository includes all the necessary files and build script fixes. Navigate to DReyeVR and run the installer:
+  ```bash
+  cd ../DReyeVR
+  make install CARLA=../carla
+
+  # Verify the installation
+  make check CARLA=../carla
+  ```
+
+### Step 5: Build Carla with DReyeVR
+Navigate back to the Carla directory and build:
+  ```bash
+  cd ../carla
+  make PythonAPI  # Build the PythonAPI (includes LibCarla)
+  make launch     # Launch the editor
   ```
 
 (*=The Mac operating system is no longer officially supported by Carla but our development team has made it possible to build both UE4, Carla, and DReyeVR on new Mac machines with Apple Silicon (arm64) hardware. )
@@ -48,7 +80,7 @@
 # DReyeVR installation command summary
 <details>
 
-**NOTE** You'll need a terminal on Linux/Mac. On Windows you'll be fine with the same x64 Native Tools CMD prompt that you used to build Carla.  
+**NOTE** You'll need a terminal on Linux/Mac. On Windows you'll be fine with the same x64 Native Tools CMD prompt that you used to build Carla.
 <summary> Show command lines to install and build DReyeVR </summary>
 
 ```bash
@@ -58,7 +90,7 @@ mkdir CarlaDReyeVR && cd CarlaDReyeVR # doing everything in this "CarlaDReyeVR" 
 ########### install OUR UnrealEngine fork ###########
 #####################################################
 # Rather than https://github.com/CarlaUnreal/UnrealEngine UE4, you SHOULD clone https://github.com/HARPLab/UnrealEngine
-# but otherwise all instructions remain the same. 
+# but otherwise all instructions remain the same.
 
 # Linux: https://carla.readthedocs.io/en/0.9.13/build_linux/#unreal-engine
 # Windows: https://carla.readthedocs.io/en/0.9.13/build_windows/#unreal-engine
@@ -78,7 +110,7 @@ make PythonAPI && make launch # to build vanilla Carla
 ############## install DReyeVR plugins ##############
 #####################################################
 # (optional) install SRanipal (eye tracking)
-mv /PATH/TO/SRANIPALPLUGIN/SDK/03_Unreal/Plugins/SRanipal Unreal/CarlaUE4/Plugins/ 
+mv /PATH/TO/SRANIPALPLUGIN/SDK/03_Unreal/Plugins/SRanipal Unreal/CarlaUE4/Plugins/
 
 # (optional) install LogitechWheelPlugin (steering wheel)
 git clone https://github.com/HARPLab/LogitechWheelPlugin
@@ -131,7 +163,7 @@ bool UseLogitechPlugin = true;
 ...
 /////////////////////////////////////////////////////////////
 ```
-- NOTE: you only need to install the SRanipal plugin if `UseSRanipalPlugin` is enabled, and similarly you only need to install the Logitech plugin if `UseLogitechPlugin` is enabled. 
+- NOTE: you only need to install the SRanipal plugin if `UseSRanipalPlugin` is enabled, and similarly you only need to install the Logitech plugin if `UseLogitechPlugin` is enabled.
 
 
 # Installing DReyeVR Plugins
@@ -144,20 +176,20 @@ Before installing `DReyeVR`, we'll also need to install the dependencies:
 
 ## SteamVR
 ### **Download Steam and SteamVR**
-  - You'll need to use [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) for the VR rendering environment, so you should first download the [Steam client application](https://store.steampowered.com/about/). 
-    - From within the steam client, you can browse in store->search "[SteamVR](https://store.steampowered.com/app/250820/SteamVR/)" and download the free-to-install system utility. 
+  - You'll need to use [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) for the VR rendering environment, so you should first download the [Steam client application](https://store.steampowered.com/about/).
+    - From within the steam client, you can browse in store->search "[SteamVR](https://store.steampowered.com/app/250820/SteamVR/)" and download the free-to-install system utility.
   <!-- - In the Editor for Carla go to `Settings->Plugins->Virtual Reality->SteamVR` and enable the plugin -->
   <!-- - Note that on Linux this you may need to install it through the [Valve GitHub repo](https://github.com/ValveSoftware/SteamVR-for-Linux) -->
   <!-- - <img src = "Figures/Install/steamvr-enabled.jpg" alt="UE4DropDown" width=50%> -->
   - You should be able to launch SteamVR from the client and in the small pop-up window reach both settings and "show VR view"
     - Make sure to calibrate the VR system to your setup and preferences!
-  - Additionally we recommend disabling the "Motion Smoothing" effect within SteamVR Settings to avoid nasty distortion artifacts during rendering. 
+  - Additionally we recommend disabling the "Motion Smoothing" effect within SteamVR Settings to avoid nasty distortion artifacts during rendering.
     - <img src = "Figures/Install/steamvr-settings.jpg" alt="SteamVR-settings" width=50%>
 ***
 ## HTC Eye Tracker Plugin
 ### **Download `SRanipal`**
   0. *What is SRanipal?*
-      - We are using [HTC's SRanipal plugin](https://developer.vive.com/resources/vive-sense/sdk/vive-eye-tracking-sdk-sranipal/) as the means to communicate between Unreal Engine 4 and the Vive's Eye Tracker. 
+      - We are using [HTC's SRanipal plugin](https://developer.vive.com/resources/vive-sense/sdk/vive-eye-tracking-sdk-sranipal/) as the means to communicate between Unreal Engine 4 and the Vive's Eye Tracker.
       - To learn more about SRanipal and for **first-time-setup**, see this [guide on foveated rendering using SRanipal](https://forum.vive.com/topic/7434-getting-started-with-vrs-foveated-rendering-using-htc-vive-pro-eye-unreal-engine/) by HTC developer MariosBikos_HTC
   1. You'll need a (free-to-create) [Vive developer account](https://hub.vive.com/sso/login) to download the following:
       - a) [`VIVE_SRanipalInstaller_1.3.2.0.msi`](https://hub.vive.com/en-US/download/VIVE_SRanipalInstaller_1.3.2.0.msi) -- executable to install Tobii firmware
@@ -187,13 +219,13 @@ Before installing `DReyeVR`, we'll also need to install the dependencies:
       # assumes CARLA_ROOT is defined, else just use your Carla path
       cp -r Plugins/SRanipal $CARLA_ROOT/Unreal/CarlaUE4/Plugins/
       ```
-  - It is recommended to re-calibrate the SRanipal eye tracker plugin for every new participant in an experiment. You can do this by entering SteamVR home, and clicking the small icon in the bottom menu bar to calibrate eye tracker to the headset wearer. 
+  - It is recommended to re-calibrate the SRanipal eye tracker plugin for every new participant in an experiment. You can do this by entering SteamVR home, and clicking the small icon in the bottom menu bar to calibrate eye tracker to the headset wearer.
     - ![Calibration](Figures/Install/steamvr-home.jpg)
     - You can find more information by checking out this [guide on foveated rendering using SRanipal](https://forum.vive.com/topic/7434-getting-started-with-vrs-foveated-rendering-using-htc-vive-pro-eye-unreal-engine/) by HTC developer MariosBikos_HTC
 ***
 ## Logitech Wheel Plugin
 ### **Installing Logitech Wheel Plugin**
-  - This is only for those who have a Logitech steering wheel/pedals driving setup. This hardware is not required to experience the VR experience (you can simply use keyboard/mouse) but greatly adds to the immersion and allows for granular analog controls. 
+  - This is only for those who have a Logitech steering wheel/pedals driving setup. This hardware is not required to experience the VR experience (you can simply use keyboard/mouse) but greatly adds to the immersion and allows for granular analog controls.
     - For reference, we used this [Logitech G923 Racing Wheel & Pedals](https://www.logitechg.com/en-us/products/driving/driving-force-racing-wheel.html).
   - We'll be using this [LogitechWheelPlugin](https://github.com/HARPLab/LogitechWheelPlugin) to interact with UE4 and map hardware inputs to actions.
     - Clone the repo and move the requisite folder to the Carla plugins folder
@@ -225,9 +257,9 @@ Before installing `DReyeVR`, we'll also need to install the dependencies:
         ├── Content
         ├── Resources
         ├── Source
-        └── SRanipal.uplugin  
+        └── SRanipal.uplugin
     ```
-  - If you still have questions or issues, feel free to post an issue on our [Issues](https://github.com/HARPLab/DReyeVR/issues) page and we'll try our best to help you out. 
+  - If you still have questions or issues, feel free to post an issue on our [Issues](https://github.com/HARPLab/DReyeVR/issues) page and we'll try our best to help you out.
 
 <br>
 <br>
@@ -236,8 +268,8 @@ Before installing `DReyeVR`, we'll also need to install the dependencies:
 <!-- (Once you are done with this step, you should have a carla repo that looks just like this [Carla fork](https://github.com/HARPLab/carla/tree/DReyeVR-0.9.13) we created with the installation (and other minor things) pre-applied.) -->
 
 - **IMPORTANT** The installation requires that `make`, `python` and `git` are available on your shell.
-- You only need to install to a `CARLA` directory, ScenarioRunner is optional. 
-  - If you don't provide the `make` variables `CARLA=...` or `SR=...` the installation wizard will automatically detect your install destination by looking at the environment variables `CARLA_ROOT` and `SCENARIO_RUNNER_ROOT` required by Carla. 
+- You only need to install to a `CARLA` directory, ScenarioRunner is optional.
+  - If you don't provide the `make` variables `CARLA=...` or `SR=...` the installation wizard will automatically detect your install destination by looking at the environment variables `CARLA_ROOT` and `SCENARIO_RUNNER_ROOT` required by Carla.
 
 ```bash
 # the CARLA= and SR= variables are optional
@@ -331,15 +363,15 @@ make check CARLA=../carla
           >>> from scenario_runner import ScenarioRunner
           ```
           With all these imports passing (no error/warning messages), you're good to go!
-        
+
   </details>
 
-Now you can finally build the PythonAPI to this isolated conda environment. 
+Now you can finally build the PythonAPI to this isolated conda environment.
   ```bash
   conda activate carla13
   (carla13) make PythonAPI # builds LibCarla and PythonAPI to your (conda) python environment
   ```
-  - NOTE: You'll need to run `conda activate carla13` every time you open a new terminal if you want to build DReyeVR since the shell needs to know which python environment to use. Luckily this minor inconvenience saves us from the significant headaches that arise when dealing with multiple `python` projects, Carla installations, and versions, etc. 
+  - NOTE: You'll need to run `conda activate carla13` every time you open a new terminal if you want to build DReyeVR since the shell needs to know which python environment to use. Luckily this minor inconvenience saves us from the significant headaches that arise when dealing with multiple `python` projects, Carla installations, and versions, etc.
 
 ## Sanity Check:
 
@@ -465,7 +497,7 @@ CarlaUE4.exe -vr
 ```
 **NOTE:** To greatly boost the framerates without losing much visual fidelity you can run with the additional argument `-quality-level=Low` which we modified from vanilla Carla to preserve the same rendering distance.
 
-**NOTE 2** You also don't necessarily NEED to run DReyeVR in VR. If you omit the `-vr` flag then you will be greeted with a flat-screen Carla game with the same features available for DReyeVR, just not in VR. 
+**NOTE 2** You also don't necessarily NEED to run DReyeVR in VR. If you omit the `-vr` flag then you will be greeted with a flat-screen Carla game with the same features available for DReyeVR, just not in VR.
 
 <br>
 
