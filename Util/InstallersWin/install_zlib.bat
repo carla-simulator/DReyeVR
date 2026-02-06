@@ -98,7 +98,8 @@ rem -DCMAKE_CONFIGURATION_TYPES=Release^
 cmake -G "NMake Makefiles"^
  -DCMAKE_INSTALL_PREFIX="%ZLIB_INSTALL_DIR:\=/%"^
  -DCMAKE_BUILD_TYPE=Release^
- "%ZLIB_SRC_DIR%"
+ -DCMAKE_POLICY_VERSION_MINIMUM=3.5^
+ "%ZLIB_SRC_DIR:~0,-1%"
 if %errorlevel% neq 0 goto error_cmake
 
 rem https://stackoverflow.com/questions/601970/how-do-i-utilise-all-the-cores-for-nmake

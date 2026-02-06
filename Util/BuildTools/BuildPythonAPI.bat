@@ -96,15 +96,14 @@ rem ============================================================================
 rem -- Check for py ------------------------------------------------------------
 rem ============================================================================
 
-rem prefer invoking 'python' (for externally installed, eg conda) over 'py' (built in to Windows)
-rem
 set PYTHON_EXEC=python
 
 where %PYTHON_EXEC%>nul
-if %errorlevel% neq 0 set PYTHON_EXEC=py -3 
-
-where %PYTHON_EXEC%>nul
-if %errorlevel% neq 0 goto error_py
+if %errorlevel% neq 0 (
+    where py>nul
+    if %errorlevel% neq 0 goto error_py
+    set PYTHON_EXEC=py -3
+)
 
 rem Build for Python 2
 rem
@@ -116,7 +115,7 @@ rem Build for Python 3
 rem
 if %BUILD_FOR_PYTHON3%==true (
     echo Building Python API for Python 3.
-    %PYTHON_EXEC% setup.py bdist_egg bdist_wheel
+    call %PYTHON_EXEC% setup.py bdist_egg bdist_wheel
     if %errorlevel% neq 0 goto error_build_wheel
 )
 
@@ -162,4 +161,3 @@ rem ============================================================================
 :bad_exit
     endlocal
     exit /b %errorlevel%
-
